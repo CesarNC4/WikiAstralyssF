@@ -80,12 +80,22 @@ Crea la carpeta de la pieza con su `pieza.md`:
 - Fase: 1. Planteamiento
 - Escenas:
 
+## Lo que ha contado el autor
+(Tal cual, con la fecha.)
+
+## Para la wiki
+- [ ] …
+
 ## Decisiones
 - AAAA-MM-DD: …
 
 ## Preguntas abiertas
 - …
 ```
+
+Mientras el autor cuenta, apunta en «Para la wiki» todo lo que salga y la wiki
+no tenga o tenga mal: personajes, conceptos, lugares y fichas que corregir. Se
+resuelve y se propone en el cierre.
 
 **Imágenes.** El autor las suelta en `imagenes/`, dentro de la carpeta de la
 pieza, sin orden ni nombres. Son un banco, no una lista: pueden ser cientos y
@@ -179,7 +189,8 @@ Cuando el autor lo haya publicado:
 1. En `continuidad.md`: qué se contó, qué sabe ahora el lector, quién sabe qué,
    cómo quedan los personajes y las semillas, con sus palabras exactas.
 2. En `ideas.md`: lo que haya salido para más adelante.
-3. Pregunta qué pasa a la wiki y propónlo con `/lore-fichas`:
+3. Repasa «Para la wiki» de `pieza.md`, pregunta qué pasa a la wiki y
+   propónlo con `/lore-fichas`:
    - el capítulo o el acto, con sus fragmentos (POV, enlace del mensaje de
      Discord y fecha);
    - los hilos que se abren o se cierran;
