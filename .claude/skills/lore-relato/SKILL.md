@@ -87,6 +87,16 @@ Crea la carpeta de la pieza con su `pieza.md`:
 - …
 ```
 
+**Imágenes.** El autor las suelta en `imagenes/`, dentro de la carpeta de la
+pieza, sin orden ni nombres. Son un banco, no una lista: pueden ser cientos y
+no hay que usarlas todas. Con el planteamiento claro, míralas por tandas,
+quédate con las que sirven a la pieza y mueve las demás a
+`imagenes/descartadas/` (nunca se borran). Renombra las elegidas por orden y
+contenido (`01-<qué-se-ve>.png`), apunta en `pieza.md` qué se ve en cada una
+para que el autor lo confirme, y en el guion di en qué escena va cada imagen.
+La prosa describe lo que la imagen enseña, y en `discord.md` cada una va
+marcada donde toca, con una línea `[IMAGEN: 01-<qué-se-ve>.png]`.
+
 ### 2. Guion
 
 En `guion.md`, las escenas numeradas. De cada una: propósito, punto de vista,
