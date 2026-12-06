@@ -189,12 +189,14 @@ Cuando el autor lo haya publicado:
 1. En `continuidad.md`: qué se contó, qué sabe ahora el lector, quién sabe qué,
    cómo quedan los personajes y las semillas, con sus palabras exactas.
 2. En `ideas.md`: lo que haya salido para más adelante.
-3. Repasa «Para la wiki» de `pieza.md`, pregunta qué pasa a la wiki y
-   propónlo con `/lore-fichas`:
+3. Repasa «Para la wiki» de `pieza.md` y propón con `/lore-fichas` todo lo que
+   la pieza aporte al lore: el autor quiere que la historia nutra la wiki, y
+   decide él al aplicar. Entra, entre otras cosas:
    - el capítulo o el acto, con sus fragmentos (POV, enlace del mensaje de
      Discord y fecha);
    - los hilos que se abren o se cierran;
-   - los hechos nuevos que el autor dé por canon;
+   - los personajes, lugares, grupos y conceptos nuevos, y los datos nuevos de
+     los que ya existen;
    - quitar el candado a lo que la pieza haya revelado.
 4. En `pieza.md`: «Publicada», con la fecha.
 
@@ -211,4 +213,4 @@ Cuando el autor lo haya publicado:
   aprobado, guarda la versión anterior en `escenas/anteriores/`. Nunca borres
   una pieza ni una escena si el autor no lo pide.
 - **Nada de lore en el repositorio**: todo va en `lore/relatos/`. Lo que se
-  cuenta no es canon hasta que el autor lo diga.
+  cuenta pasa a la wiki con propuestas, que aplica el autor.
