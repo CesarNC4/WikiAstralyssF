@@ -25,7 +25,7 @@ siguiente.
 | `voz.md` | Cómo escribe el autor y cómo quiere que suene, con sus correcciones |
 | `continuidad.md` | Lo ya contado: qué sabe el lector, quién sabe qué, cómo quedó cada personaje y las semillas sembradas |
 | `ideas.md` | Escenas y cuentos para algún día |
-| `piezas/AAAA-MM-DD-<nombre>/` | Una pieza: `pieza.md`, `guion.md`, `escenas/` y `discord.md` |
+| `piezas/AAAA-MM-DD-<nombre>/` | Una pieza: `pieza.md`, `guion.md`, `preparacion.md`, `texto.md`, `anteriores/` e `imagenes/` |
 
 ## Al empezar o retomar
 
@@ -104,7 +104,7 @@ quédate con las que sirven a la pieza y mueve las demás a
 `imagenes/descartadas/` (nunca se borran). Renombra las elegidas por orden y
 contenido (`01-<qué-se-ve>.png`), apunta en `pieza.md` qué se ve en cada una
 para que el autor lo confirme, y en el guion di en qué escena va cada imagen.
-La prosa describe lo que la imagen enseña, y en `discord.md` cada una va
+La prosa describe lo que la imagen enseña, y en `texto.md` cada una va
 marcada donde toca, con una línea `[IMAGEN: 01-<qué-se-ve>.png]`.
 
 ### 2. Guion
@@ -115,12 +115,21 @@ Todavía sin prosa. Se enseña entero y se ajusta hasta que el autor lo apruebe.
 
 ### 3. Escena a escena
 
-Cada escena va en `escenas/NN-<nombre>.md` y pasa por tres tiempos:
+Todas las escenas van **en un solo archivo, que solo crece** (autor, 2026-12-05):
+
+- `texto.md` es la pieza misma: la prosa de cada escena aprobada se **añade al
+  final**, con el formato de Discord y sus marcas de imagen. Nada más va ahí, para
+  que el autor pueda copiarlo tal cual.
+- `preparacion.md` lleva, también añadiendo al final, la preparación de cada
+  escena (y su hoja de combate), sus detalles nuevos y su estado.
+
+Cada escena pasa por tres tiempos:
 
 1. **Preparación**: cómo llegan los personajes (heridas, ánimo, qué saben), el
    lugar con el detalle de los sentidos, qué quiere cada uno y qué se lo
    impide, y los pasos finos. El autor la aprueba o la corrige.
-2. **Texto**: solo esa escena, entera en el chat y en el archivo.
+2. **Texto**: solo esa escena, entera en el chat y añadida al final de
+   `texto.md`.
 3. **Correcciones**, hasta que el autor la dé por buena. Lo que corrija de
    estilo va a «Correcciones del autor» en `voz.md`.
 
@@ -133,14 +142,14 @@ Cierra cada escena con una lista corta de **detalles nuevos**: lo que no salía
 de la wiki (un nombre, una cicatriz, un objeto), para que el autor sepa qué se
 añadió. Solo entonces se pasa a la siguiente.
 
-```markdown
-# Escena NN: <nombre>
+En `preparacion.md`, cada escena así:
 
-## Preparación
-## Hoja de combate
-## Texto
-## Detalles nuevos
-## Estado
+```markdown
+## Escena NN: <nombre>
+### Preparación
+### Hoja de combate
+### Detalles nuevos
+### Estado
 ```
 
 **Combates.** La preparación lleva una **hoja de combate**:
@@ -175,9 +184,10 @@ Enseña lo que encuentres y corrige solo lo que apruebe.
 
 ### 5. Versión para Discord
 
-En `discord.md`, la pieza entera con el formato de Discord que dice `voz.md`.
-No se parte en mensajes ni se cuentan caracteres: el autor la corta al
-publicarla, y en el canal se lee completa.
+`texto.md` ya es la versión para Discord: con el repaso hecho, comprueba que
+tiene el formato de `voz.md` y las marcas de imagen donde tocan. No se parte en
+mensajes ni se cuentan caracteres: el autor la corta al publicarla, y en el
+canal se lee completa.
 
 En el chat va en bloques de código (` ```text `), uno por escena, para que al
 copiarla conserve los `**`, `*` y `>` que Discord necesita.
@@ -210,7 +220,8 @@ Cuando el autor lo haya publicado:
   decidas lo que hacen, dicen o sienten más allá de lo ya jugado o de lo que
   confirme el autor. Si la escena lo necesita, pregunta.
 - **Nada se pierde.** `lore/` no está en git: antes de reescribir un texto
-  aprobado, guarda la versión anterior en `escenas/anteriores/`. Nunca borres
+  aprobado, guarda la versión anterior en `anteriores/`
+  (`texto-AAAA-MM-DD.md`). Nunca borres
   una pieza ni una escena si el autor no lo pide.
 - **Nada de lore en el repositorio**: todo va en `lore/relatos/`. Lo que se
   cuenta pasa a la wiki con propuestas, que aplica el autor.
