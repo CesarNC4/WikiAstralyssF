@@ -46,8 +46,11 @@ export interface ActoTaller {
   id: number;
   capituloId: number | null;
   posicion: number;
+  /** "Acto II" o "Interludio II". */
   etiqueta: string;
   nombre: string;
+  /** Un interludio dentro del capítulo: no gasta número de acto. */
+  interludio: boolean;
   faseId: number | null;
   estado: string | null;
   estadoPublicacion: string;
@@ -110,6 +113,8 @@ export async function getTallerIndice(): Promise<TallerIndice> {
         id: s.actos.id,
         capituloId: s.actos.capituloId,
         nombre: s.actos.nombre,
+        rotulo: s.actos.rotulo,
+        interludio: s.actos.interludio,
         faseId: s.actos.faseId,
         estado: s.actos.estado,
         estadoPublicacion: s.actos.estadoPublicacion,
@@ -151,14 +156,14 @@ export async function getTallerIndice(): Promise<TallerIndice> {
   const fragmentosPorActo = new Map(fragmentos.map((f) => [f.actoId, f.n]));
 
   const posicion = new Map<number | null, number>();
-  const actos: ActoTaller[] = actosRaw.map((a) => {
+  const actos: ActoTaller[] = actosRaw.map(({ rotulo, ...a }) => {
     const i = posicion.get(a.capituloId) ?? 0;
     posicion.set(a.capituloId, i + 1);
     const propios = vinculos.filter((v) => v.actoId === a.id);
     return {
       ...a,
       posicion: i,
-      etiqueta: etiquetaActo(i),
+      etiqueta: rotulo ?? etiquetaActo(i),
       pov: propios.filter((v) => v.relacion === "acto_pov").map((v) => ({ id: v.personajeId, nombre: v.nombre })),
       personajes: [...new Set(propios.map((v) => v.personajeId))],
       fragmentos: fragmentosPorActo.get(a.id) ?? 0,

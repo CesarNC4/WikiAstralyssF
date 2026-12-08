@@ -60,6 +60,7 @@ export function ActoEditor({
   const [notas, setNotas] = useState(a.notasPrivadas ?? "");
   const [discord, setDiscord] = useState(a.discordUrl ?? "");
   const [publicacion, setPublicacion] = useState(a.estadoPublicacion);
+  const [interludio, setInterludio] = useState(a.interludio);
   const [fecha, setFecha] = useState<Fecha | null>(datos.fecha);
   const [importante, setImportante] = useState(datos.importante);
   const [cambios, setCambios] = useState(false);
@@ -107,6 +108,7 @@ export function ActoEditor({
         notasPrivadas: notas,
         discordUrl: discord,
         estadoPublicacion: publicacion,
+        interludio,
         fecha,
         importante,
       }, aviso.valor);
@@ -149,6 +151,10 @@ export function ActoEditor({
           placeholder="Nombre del acto"
           className="w-full rounded-xl border border-border-base bg-surface/60 px-4 py-3 font-display text-2xl text-fg outline-none focus:border-border-glow"
         />
+        <label className="mt-2 flex items-center gap-1.5 text-xs text-fg-secondary">
+          <input type="checkbox" checked={interludio} onChange={(e) => marcar(setInterludio)(e.target.checked)} />
+          Es un interludio: no gasta número de acto y se numera con los interludios del libro («Interludio II»).
+        </label>
       </div>
 
       <div className="grid grid-cols-3 gap-4">

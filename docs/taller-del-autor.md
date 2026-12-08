@@ -63,8 +63,18 @@ Calendario/Cronología.
 
 ### Numeración
 - **Automática por posición**, y el contador **se reinicia en cada libro**.
-- Los tipos que no cuentan (Prólogo, Interludio, Epílogo…) se marcan en el
-  **catálogo `capitulo_tipo`** con una casilla "numerado sí/no".
+- Los tipos que no cuentan (Prólogo, Interludio, Side story, Epílogo…) se
+  marcan en el **catálogo `capitulo_tipo`** con una casilla "numerado sí/no".
+- **Interludios** (2026-12-07): un interludio puede ir entre dos capítulos (un
+  capítulo de tipo Interludio) o dentro de uno (un acto marcado como
+  interludio, que no gasta número de acto: «Acto I, Acto II, Interludio II,
+  Acto III»). Los dos se numeran **juntos**, en orden de lectura del libro.
+  El rótulo de cada acto se guarda (`actos.rotulo`) igual que el del capítulo
+  (`capitulos.numero`), y lo reescribe el servidor al mover, crear, borrar o
+  marcar un acto (`lib/narrativa/numeracion.ts`, `numerarNarrativa`).
+- **Side stories**: un capítulo de tipo «Side story» (sin número), con sus
+  partes como actos y «Paralelo al capítulo» apuntando al capítulo de la trama
+  que acompaña. Son canon, pero historias aparte de la trama principal.
 
 ### Plantilla obligatoria
 - Todo capítulo tiene **una plantilla de estructura** (§7).

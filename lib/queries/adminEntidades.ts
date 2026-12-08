@@ -33,7 +33,7 @@ export async function getOpcionesReferencia(target: RefTarget): Promise<OpcionRe
   if (target === "actos") {
     // "Capítulo 3 · Acto II — Nombre": el acto solo se entiende dentro de su capítulo.
     const rows = await db
-      .select({ id: actos.id, nombre: actos.nombre, capituloId: actos.capituloId, numero: capitulos.numero })
+      .select({ id: actos.id, nombre: actos.nombre, rotulo: actos.rotulo, capituloId: actos.capituloId, numero: capitulos.numero })
       .from(actos)
       .leftJoin(capitulos, eq(actos.capituloId, capitulos.id))
       .where(isNull(actos.eliminadoEn))
@@ -42,7 +42,7 @@ export async function getOpcionesReferencia(target: RefTarget): Promise<OpcionRe
     return rows.map((r) => {
       const i = pos.get(r.capituloId) ?? 0;
       pos.set(r.capituloId, i + 1);
-      return { id: r.id, label: `${r.numero ?? "Sin capítulo"} · ${etiquetaActo(i)} — ${r.nombre}` };
+      return { id: r.id, label: `${r.numero ?? "Sin capítulo"} · ${r.rotulo ?? etiquetaActo(i)} — ${r.nombre}` };
     });
   }
   if (target === "arcos") {

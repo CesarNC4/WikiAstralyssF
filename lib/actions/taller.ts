@@ -404,6 +404,7 @@ export async function crearActo(entrada: z.input<typeof ActoNuevo>): Promise<Res
         .insert(s.actos)
         .values({ capituloId: d.capituloId, nombre: d.nombre, faseId: plantilla != null ? d.faseId : null, numeroOrden: (ultimo ?? -1) + 1 })
         .returning({ id: s.actos.id });
+      await renumerarCapitulos(tx);
       return { id: nuevo.id };
     }),
   );
@@ -419,6 +420,8 @@ const ActoCambios = z
     notasPrivadas: textoOpcional,
     discordUrl: textoOpcional,
     estadoPublicacion: z.enum(ESTADOS),
+    /** Un interludio dentro del capítulo: no gasta número de acto. */
+    interludio: z.boolean(),
     /** Fecha de inicio y fin del acto; null la borra, ausente no la toca. */
     fecha: FechaSchema.nullable(),
     /** Si su fecha sale en la cronología destacada (§14). Va con `fecha`. */
@@ -451,6 +454,7 @@ export async function guardarActo(id: number, cambios: z.input<typeof ActoCambio
       if (estreno) set.publicadoPrimeraVezEn = new Date();
       publicado = (d.estadoPublicacion ?? antes.estadoPublicacion) === "publicado";
       if (Object.keys(set).length) await tx.update(s.actos).set(set).where(eq(s.actos.id, id));
+      if (d.interludio !== undefined && d.interludio !== antes.interludio) await renumerarCapitulos(tx);
 
       // Con fragmentos fechados la fecha del acto se calcula de ellos: la del
       // formulario se ignora y solo se guarda si es importante.
@@ -531,6 +535,7 @@ export async function moverActo(actoId: number, capituloDestino: number, posicio
       await tx.update(s.actos).set({ capituloId: capituloDestino, faseId }).where(eq(s.actos.id, actoId));
       for (const [orden, aid] of lista.entries()) await tx.update(s.actos).set({ numeroOrden: orden }).where(eq(s.actos.id, aid));
       if (a.capituloId != null && a.capituloId !== capituloDestino) await normalizarOrdenActos(tx, a.capituloId);
+      await renumerarCapitulos(tx);
       return a.capituloId;
     }),
   );
@@ -548,6 +553,7 @@ export async function borrarActo(id: number): Promise<Resultado> {
       const [a] = await tx.update(s.actos).set({ eliminadoEn: new Date() }).where(eq(s.actos.id, id)).returning({ capituloId: s.actos.capituloId });
       if (!a) throw new Rechazo("El acto ya no existe.");
       if (a.capituloId != null) await normalizarOrdenActos(tx, a.capituloId);
+      await renumerarCapitulos(tx);
       return a.capituloId;
     }),
   );
@@ -883,6 +889,7 @@ export async function restaurarDelTaller(tipo: string, id: number): Promise<Resu
           orden = (ultimo ?? -1) + 1;
         }
         await tx.update(s.actos).set({ eliminadoEn: null, faseId, numeroOrden: orden }).where(eq(s.actos.id, id));
+        await renumerarCapitulos(tx);
       } else {
         const t = TABLAS_PAPELERA[tipo];
         await tx.update(t).set({ eliminadoEn: null }).where(eq(t.id, id));

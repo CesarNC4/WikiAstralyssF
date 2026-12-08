@@ -506,6 +506,7 @@ export const ENTIDADES: Record<string, EntidadConfig> = {
     fields: [
       f("capituloId", "Capítulo", "reference", "Identidad", { refTarget: "capitulos" }),
       f("numeroOrden", "Orden", "number", "Identidad"),
+      f("interludio", "Interludio", "checkbox", "Identidad", { hint: "No gasta número de acto: se numera con los interludios del libro." }),
       f("estado", "Estado", "combobox", "Datos clave", { catalogCampo: "estado_narrativo" }),
       f("descripcion", "Descripción", "textarea", "Contenido", { rows: 6 }),
     ],

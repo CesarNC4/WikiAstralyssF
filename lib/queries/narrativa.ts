@@ -5,7 +5,7 @@ import * as s from "@/db/schema";
 import { camposOcultosDe, ocultarEnLista } from "@/lib/queries/visibilidad";
 import { MARCA_OCULTO, censurarTexto } from "@/lib/visibilidad";
 import { saltoTemporal, textosFecha, type Extremo, type Fecha, type TextosFecha } from "@/lib/fechas";
-import { etiquetaActo, numerarCapitulos } from "@/lib/narrativa/numeracion";
+import { etiquetaActo, numerarNarrativa } from "@/lib/narrativa/numeracion";
 import { escribirFecha, fechasDeEntidades, getCalendario } from "@/lib/queries/fechas";
 import { CANCION_TRACK, cancionesDe } from "@/lib/queries/canciones";
 
@@ -28,22 +28,31 @@ export async function tiposNoNumerados(ex: Ejecutor = db): Promise<Set<string>> 
 }
 
 /**
- * Reescribe el rótulo de todos los capítulos vivos. Se llama tras cualquier
- * cambio que pueda moverlo: orden, tipo, libro, alta, baja o el catálogo de
- * tipos. Son pocas filas y solo escribe las que cambian.
+ * Reescribe el rótulo de todos los capítulos y actos vivos ("Capítulo 3",
+ * "Interludio II", "Acto IV"). Se llama tras cualquier cambio que pueda
+ * moverlo: orden, tipo, libro, alta, baja, un acto que pasa a ser interludio o
+ * el catálogo de tipos. Son pocas filas y solo escribe las que cambian.
  */
 export async function renumerarCapitulos(ex: Ejecutor): Promise<void> {
-  const [noNumerados, caps] = await Promise.all([
+  const [noNumerados, caps, actos] = await Promise.all([
     tiposNoNumerados(ex),
     ex
       .select({ id: s.capitulos.id, libro: s.capitulos.libro, tipo: s.capitulos.tipo, orden: s.capitulos.orden, numero: s.capitulos.numero })
       .from(s.capitulos)
       .where(isNull(s.capitulos.eliminadoEn)),
+    ex
+      .select({ id: s.actos.id, capituloId: s.actos.capituloId, numeroOrden: s.actos.numeroOrden, interludio: s.actos.interludio, rotulo: s.actos.rotulo })
+      .from(s.actos)
+      .where(isNull(s.actos.eliminadoEn)),
   ]);
-  const rotulos = numerarCapitulos(caps, noNumerados);
+  const rotulos = numerarNarrativa(caps, actos, noNumerados);
   for (const c of caps) {
-    const nuevo = rotulos.get(c.id);
+    const nuevo = rotulos.capitulos.get(c.id);
     if (nuevo && nuevo !== c.numero) await ex.update(s.capitulos).set({ numero: nuevo }).where(eq(s.capitulos.id, c.id));
+  }
+  for (const a of actos) {
+    const nuevo = rotulos.actos.get(a.id);
+    if (nuevo && nuevo !== a.rotulo) await ex.update(s.actos).set({ rotulo: nuevo }).where(eq(s.actos.id, a.id));
   }
 }
 
@@ -119,6 +128,7 @@ export async function getCapituloDerivado(capituloId: number, { publico }: { pub
     .select({
       id: s.actos.id,
       nombre: s.actos.nombre,
+      rotulo: s.actos.rotulo,
       resumen: s.actos.descripcion,
       faseId: s.actos.faseId,
       estadoPublicacion: s.actos.estadoPublicacion,
@@ -130,7 +140,7 @@ export async function getCapituloDerivado(capituloId: number, { publico }: { pub
 
   // La posición (y con ella "Acto II") es la del capítulo completo: un acto en
   // borrador no hace que el siguiente cambie de número en la web.
-  const todos: ActoDelCapitulo[] = filasActos.map((a, posicion) => ({ ...a, posicion, etiqueta: etiquetaActo(posicion) }));
+  const todos: ActoDelCapitulo[] = filasActos.map(({ rotulo, ...a }, posicion) => ({ ...a, posicion, etiqueta: rotulo ?? etiquetaActo(posicion) }));
   const actos = publico ? todos.filter((a) => a.estadoPublicacion === "publicado") : todos;
   const ids = actos.map((a) => a.id);
 

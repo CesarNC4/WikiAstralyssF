@@ -128,7 +128,7 @@ export const CATALOGOS = {
   org_legalidad: ["Oficial", "Tolerada", "Clandestina", "Proscrita"],
 
   // ── Narrativa ────────────────────────────────────────────────────────────
-  capitulo_tipo: ["Prólogo", "Principal", "Secundario", "Interludio", "Flashback", "Especial", "Extra", "Epílogo"],
+  capitulo_tipo: ["Prólogo", "Principal", "Secundario", "Interludio", "Side story", "Flashback", "Especial", "Extra", "Epílogo"],
   narrador_tipo: ["Omnisciente", "Primera persona", "Tercera limitada", "Epistolar", "Múltiple", "Sin narrador"],
 
   // ── Canciones ────────────────────────────────────────────────────────────

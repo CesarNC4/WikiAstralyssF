@@ -69,6 +69,16 @@ export const actos = pgTable("actos", {
   capituloId: integer("capitulo_id"),
   /** Posición dentro del capítulo; de ella sale "Acto I, II…". */
   numeroOrden: integer("numero_orden"),
+  /**
+   * Un interludio dentro del capítulo: no gasta número de acto y se numera con
+   * los capítulos de tipo Interludio ("Interludio II").
+   */
+  interludio: boolean("interludio").notNull().default(false),
+  /**
+   * Rótulo calculado ("Acto II", "Interludio II"), como `capitulos.numero`: lo
+   * reescribe el servidor al cambiar el orden o el tipo (lib/narrativa/numeracion.ts).
+   */
+  rotulo: varchar("rotulo"),
   /** Resumen del acto. */
   descripcion: text("descripcion"),
   estado: varchar("estado"),
