@@ -179,6 +179,34 @@ function formatoRango(cal: Calendario, a: Extremo, b: Extremo, modo: ModoFecha):
   return `${formatoExtremo(cal, a, modo)} – ${formatoExtremo(cal, b, modo)}`;
 }
 
+/**
+ * Una fecha leída desde dentro de un año, sin repetirlo (la lista del año en el
+ * calendario): "16 de la Segunda Luna", "Del 3 al 9 de la Cuarta Luna",
+ * "Desde el 2 de la Sexta Luna" (sigue en años siguientes), "Hasta la Primera
+ * Luna" (venía de antes). Null si en ese año solo se sabe el año.
+ */
+export function fechaEnElAnio(cal: Calendario, f: Fecha, anio: number): string | null {
+  const a = f.ini;
+  const b = f.fin;
+  const pa = a.anio === anio ? sinAnio(cal, a) : null;
+  const pb = b && b.anio === anio ? sinAnio(cal, b) : null;
+  let texto: string | null = null;
+  if (b && a.anio === anio && b.anio === anio) {
+    if (pa && pb) {
+      texto =
+        a.segmentoId === b.segmentoId && a.dia != null && b.dia != null
+          ? `Del ${a.dia} al ${b.dia} de ${nombreSegmento(cal, a.segmentoId!)?.nombre ?? ""}`
+          : `${desde(pa, a.dia != null)} ${hasta(pb, b.dia != null)}`;
+    } else if (pa) texto = mayuscula(pa);
+  } else if (a.anio === anio) {
+    if (pa) texto = b ? `Desde ${a.dia != null ? "el " : ""}${pa}` : mayuscula(pa);
+  } else if (pb) {
+    texto = `Hasta ${b!.dia != null ? "el " : ""}${pb}`;
+  }
+  if (!texto) return null;
+  return f.aproximada ? `≈ ${texto}` : texto;
+}
+
 /** "Del 3 de la Cuarta Luna" / "De la Cuarta Luna". */
 function desde(parte: string, conDia: boolean): string {
   return conDia ? `Del ${parte}` : `De ${parte}`;

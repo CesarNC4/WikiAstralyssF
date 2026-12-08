@@ -387,7 +387,7 @@ Uso **route groups** para separar el shell público del shell de admin sin afect
   /fichas        // PersonajeFicha, NacionFicha, BestiaFicha, FamiliaFicha, OrgFicha
   /viz           // WorldMap(Leaflet), Timeline(D3), FamilyTree(ReactFlow), RelationGraph
   /search        // CommandPalette (⌘K), SearchResultItem
-  /motion        // wrappers Framer: FadeIn, StaggerGrid, EntityEntrance, ParticleField
+  /motion        // wrappers Framer: FadeIn, StaggerGrid, EntityEntrance
   /media         // MediaImage (wrapper next/image+blurhash), Gallery, AudioEmbed
 /lib
   /queries       // §2.3 (server-only)

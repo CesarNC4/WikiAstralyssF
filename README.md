@@ -167,9 +167,11 @@ scripts/          utilidades vivas + migrations/ (histórico ya aplicado)
 - **Comparador de alturas** (`/alturas`): personajes, bestias y lords demonio a
   escala real, de pie (alto) o de perfil (largo), con filtros y selección libre.
 - **Cronología derivada** (`/timeline`): los eventos y todo lo que tiene fecha en
-  las fichas, ordenado por día absoluto, con filtros por tipo, era y ficha, y
-  solo lo importante por defecto. Submenú con el calendario por año
-  (`/timeline/calendario`).
+  las fichas, en forma de calendario, con filtros por tipo, era y ficha, y solo
+  lo importante por defecto. Dos vistas: **Año** (los meses con los sucesos en
+  su día, lo que empieza o termina ese año en orden y todos los años con
+  sucesos agrupados por era) y **Crónica** (todo en orden, por era y por año).
+  `/timeline/calendario` redirige aquí.
 - **Sección Música** (`/canciones`, quinto apartado del menú y sexto icono de
   la barra móvil): la banda sonora como un álbum, por uso o por historia (libro
   › capítulo donde suena), con filtros y "Reproducir todo"; ficha por canción

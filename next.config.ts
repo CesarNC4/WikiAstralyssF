@@ -14,6 +14,10 @@ const nextConfig: NextConfig = {
   },
   // Fuera de los buscadores (ver app/robots.ts). La cabecera cubre también lo
   // que no es HTML (imágenes OG, feed, archivos de /public).
+  // El calendario es ahora la cronología: la ruta vieja lleva a /timeline (con su ?anio=).
+  async redirects() {
+    return [{ source: "/timeline/calendario", destination: "/timeline", permanent: true }];
+  },
   async headers() {
     return [{ source: "/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
   },

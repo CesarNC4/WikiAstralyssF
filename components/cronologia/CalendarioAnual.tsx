@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Icon } from "@/components/Icon";
 import { colorDe, DetallePanel } from "@/components/viz/timelineShared";
+import { Cronica, FilaSuceso } from "./Cronica";
 import { useModoFecha } from "@/components/fechas/store";
 import { cn } from "@/lib/utils";
 import type { Suceso } from "@/lib/cronologia";
@@ -11,6 +12,7 @@ import {
   anioCorto,
   anioDeClave,
   diasPorAnio,
+  fechaEnElAnio,
   formatoAnio,
   numeroEnEra,
   segmentosOrdenados,
@@ -21,16 +23,26 @@ import {
 } from "@/lib/fechas";
 
 /**
- * Vista de calendario de un año (spec §13): sus meses y bloques de días fuera
- * de mes, con los sucesos en su día. Lo que no tiene mes o abarca varios años
- * va en la franja "todo el año"; lo que tiene mes pero no día, en la franja de
- * su mes.
+ * La cronología como calendario (spec §13 y §14). Dos vistas:
+ *
+ * - **Año**: los meses y bloques de días fuera de mes, con los sucesos en su
+ *   día. Lo que no tiene mes o abarca varios años va en la franja "todo el
+ *   año"; lo que tiene mes pero no día, en la franja de su mes. Al lado, lo que
+ *   empieza o termina ese año, en orden; encima, todos los años con sucesos
+ *   agrupados por era.
+ * - **Crónica**: todos los sucesos en orden, por era y por año (`Cronica`).
  *
  * `onCrear` (solo en el taller) añade botones para crear un evento en un día,
  * un mes o el año entero.
  */
 
 const MAX_DIAS_POR_SUCESO = 400;
+
+type Vista = "anio" | "cronica";
+const VISTAS: { id: Vista; etiqueta: string; icono: string }[] = [
+  { id: "anio", etiqueta: "Año", icono: "CalendarDays" },
+  { id: "cronica", etiqueta: "Crónica", icono: "ScrollText" },
+];
 
 export function CalendarioAnual({
   sucesos,
@@ -45,23 +57,43 @@ export function CalendarioAnual({
   const [anio, setAnio] = useState(0);
   const [texto, setTexto] = useState(() => String(numeroEnEra(cal, 0)));
   const [sel, setSel] = useState<Suceso | null>(null);
-
-  // El año viaja en la URL (?anio=, en el eje interno) para poder enlazarlo; se lee ya en el navegador.
+  const [vista, setVista] = useState<Vista>("anio");
+  // El índice de años es largo: en el móvil empieza plegado para no tapar los meses.
+  const indiceRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
-    const v = new URLSearchParams(window.location.search).get("anio");
-    if (v && /^-?\d+$/.test(v)) {
-      queueMicrotask(() => {
+    if (indiceRef.current && window.matchMedia("(max-width: 767px)").matches) indiceRef.current.open = false;
+  }, [vista]);
+
+  // El año (?anio=, en el eje interno) y la vista (?vista=cronica) viajan en la URL
+  // para poder enlazarlos; se leen ya en el navegador.
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const v = q.get("anio");
+    queueMicrotask(() => {
+      if (v && /^-?\d+$/.test(v)) {
         setAnio(Number(v));
         setTexto(String(numeroEnEra(cal, Number(v))));
-      });
-    }
+      }
+      if (q.get("vista") === "cronica") setVista("cronica");
+    });
   }, [cal]);
+  const enUrl = (cambios: Record<string, string | null>) => {
+    const url = new URL(window.location.href);
+    for (const [k, v] of Object.entries(cambios)) {
+      if (v == null) url.searchParams.delete(k);
+      else url.searchParams.set(k, v);
+    }
+    window.history.replaceState(null, "", url);
+  };
   const ir = (a: number) => {
     setAnio(a);
     setTexto(String(numeroEnEra(cal, a)));
-    const url = new URL(window.location.href);
-    url.searchParams.set("anio", String(a));
-    window.history.replaceState(null, "", url);
+    setVista("anio");
+    enUrl({ anio: String(a), vista: null });
+  };
+  const cambiarVista = (v: Vista) => {
+    setVista(v);
+    enUrl({ vista: v === "cronica" ? "cronica" : null });
   };
 
   // Lo que se teclea es el año dentro de la era en curso.
@@ -105,16 +137,33 @@ export function CalendarioAnual({
     return { franja, porMes, porDia };
   }, [sucesos, cal, segmentos, inicio, fin]);
 
-  // Años con algo, para saltar sin teclear.
-  const anios = useMemo(() => {
-    const set = new Set<number>();
+  // Lo que empieza o termina este año, en orden (lo que solo lo atraviesa queda en la franja).
+  const delAnio = useMemo(
+    () => sucesos.filter((s) => anioDeClave(cal, s.claveIni) === anio || anioDeClave(cal, s.claveFin) === anio),
+    [sucesos, cal, anio],
+  );
+
+  // Todos los años en que algo empieza o termina, por era, para saltar sin teclear.
+  const indice = useMemo(() => {
+    const cuenta = new Map<number, number>();
     for (const s of sucesos) {
-      set.add(anioDeClave(cal, s.claveIni));
-      set.add(anioDeClave(cal, s.claveFin));
+      const a = anioDeClave(cal, s.claveIni);
+      const b = anioDeClave(cal, s.claveFin);
+      cuenta.set(a, (cuenta.get(a) ?? 0) + 1);
+      if (b !== a) cuenta.set(b, (cuenta.get(b) ?? 0) + 1);
     }
-    return [...set].sort((a, b) => a - b);
+    const out: { id: number | null; nombre: string; anios: { anio: number; n: number }[] }[] = [];
+    for (const [a, n] of [...cuenta].sort((x, y) => x[0] - y[0])) {
+      const era = tramoDeAnio(cal, a)?.era ?? null;
+      let g = out[out.length - 1];
+      if (!g || g.id !== (era?.id ?? null)) {
+        g = { id: era?.id ?? null, nombre: era?.nombre ?? "Sin era", anios: [] };
+        out.push(g);
+      }
+      g.anios.push({ anio: a, n });
+    }
+    return out;
   }, [sucesos, cal]);
-  const cercanos = [...anios].sort((a, b) => Math.abs(a - anio) - Math.abs(b - anio)).slice(0, 12).sort((a, b) => a - b);
 
   // Primer día absoluto de cada segmento en este año.
   const inicios = segmentos.reduce<number[]>((acc, seg, i) => {
@@ -124,12 +173,31 @@ export function CalendarioAnual({
 
   const n = cal.diasSemana.length;
   const lecturaAnio = formatoAnio(cal, anio, modo);
-  const delAnio = formatoAnio(cal, anio, "eras").replace(/^Año/, "año");
+  const delAnioTexto = formatoAnio(cal, anio, "eras").replace(/^Año/, "año");
 
   return (
     <div>
-      {/* ── Selector de año ─────────────────────────────────────── */}
+      {/* ── Vista y selector de año ─────────────────────────────── */}
       <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div role="tablist" aria-label="Vista" className="inline-flex rounded-full border border-border-base bg-surface/40 p-1">
+          {VISTAS.map((v) => (
+            <button
+              key={v.id}
+              type="button"
+              role="tab"
+              aria-selected={vista === v.id}
+              onClick={() => cambiarVista(v.id)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm transition-colors",
+                vista === v.id ? "bg-surface text-fg" : "text-fg-muted hover:text-fg",
+              )}
+            >
+              <Icon name={v.icono} size={14} /> {v.etiqueta}
+            </button>
+          ))}
+        </div>
+        {vista === "anio" && (
+        <>
         <div className="flex items-center gap-1 rounded-full border border-border-base bg-surface/50 p-1">
           <button type="button" onClick={() => ir(anio - 1)} aria-label="Año anterior" className="grid h-8 w-8 place-items-center rounded-full text-fg-secondary hover:bg-surface hover:text-fg">
             <Icon name="ChevronLeft" size={16} />
@@ -176,33 +244,72 @@ export function CalendarioAnual({
         )}
         <p className="font-display text-xl text-fg">{lecturaAnio}</p>
         <p className="text-xs text-fg-muted">{formatoAnio(cal, anio, modo === "eras" ? "relativo" : "eras")}</p>
+        </>
+        )}
       </div>
 
-      {cercanos.length > 0 && (
-        <div className="mb-6 flex flex-wrap items-center gap-1.5 text-xs">
-          <span className="text-fg-muted">Años con sucesos:</span>
-          {cercanos.map((a) => (
-            <button
-              key={a}
-              type="button"
-              onClick={() => ir(a)}
-              className={cn(
-                "rounded-full border px-2.5 py-0.5 font-mono transition-colors",
-                a === anio ? "border-accent text-accent" : "border-border-base text-fg-muted hover:text-fg",
-              )}
-            >
-              {anioCorto(cal, a, modo)}
-            </button>
-          ))}
-        </div>
+      {vista === "cronica" ? (
+        <Cronica sucesos={sucesos} cal={cal} onAnio={ir} onSuceso={setSel} />
+      ) : (
+      <>
+      {/* ── Años con sucesos, por era ───────────────────────────── */}
+      {indice.length > 0 && (
+        <details ref={indiceRef} open className="mb-6 rounded-2xl border border-border-base bg-surface/20 px-3 py-2">
+          <summary className="cursor-pointer select-none py-1 text-xs uppercase tracking-wider text-fg-muted marker:text-fg-muted">
+            Años con sucesos
+          </summary>
+          <div className="mt-2 space-y-2 pb-1">
+            {indice.map((g) => (
+              <div key={g.id ?? "sin-era"} className="flex flex-col gap-1.5 sm:flex-row sm:items-start">
+                <span className="shrink-0 pt-0.5 text-xs text-fg-secondary sm:w-36">{g.nombre}</span>
+                <div className="flex flex-wrap gap-1.5 text-xs">
+                  {g.anios.map(({ anio: a, n: cuantos }) => (
+                    <button
+                      key={a}
+                      type="button"
+                      onClick={() => ir(a)}
+                      title={`${formatoAnio(cal, a, modo)} · ${cuantos} ${cuantos === 1 ? "suceso" : "sucesos"}`}
+                      aria-current={a === anio ? "true" : undefined}
+                      className={cn(
+                        "inline-flex items-baseline gap-1 rounded-full border px-2.5 py-0.5 font-mono transition-colors",
+                        a === anio ? "border-accent text-accent" : "border-border-base text-fg-muted hover:border-border-glow hover:text-fg",
+                      )}
+                    >
+                      {anioCorto(cal, a, modo)}
+                      {cuantos > 1 && <span className="text-[10px] opacity-70">·{cuantos}</span>}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
       )}
 
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
+      {/* ── Este año, en orden ──────────────────────────────────── */}
+      <aside className="self-start rounded-2xl border border-border-base bg-deep/40 p-2 lg:sticky lg:top-48 lg:order-last lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto">
+        <h2 className="px-2.5 pb-1 pt-1 text-xs uppercase tracking-wider text-fg-muted">Este año, en orden</h2>
+        {delAnio.length === 0 ? (
+          <p className="px-2.5 pb-2 text-xs italic text-fg-muted">Nada empieza ni termina este año.</p>
+        ) : (
+          <ol>
+            {delAnio.map((s) => (
+              <li key={s.clave}>
+                <FilaSuceso s={s} onClick={() => setSel(s)} compacta fecha={fechaEnElAnio(cal, s.fecha, anio)} />
+              </li>
+            ))}
+          </ol>
+        )}
+      </aside>
+
+      <div className="min-w-0">
       {/* ── Todo el año ─────────────────────────────────────────── */}
       <section className="mb-6 rounded-2xl border border-border-glow/60 bg-deep/40 p-3">
         <div className="mb-2 flex items-center gap-2">
           <h2 className="text-xs uppercase tracking-wider text-fg-muted">Todo el año</h2>
           {onCrear && (
-            <BotonCrear onClick={() => onCrear({ anio, segmentoId: null, dia: null }, `el ${delAnio}`)} titulo="Evento en este año" />
+            <BotonCrear onClick={() => onCrear({ anio, segmentoId: null, dia: null }, `el ${delAnioTexto}`)} titulo="Evento en este año" />
           )}
         </div>
         {franja.length === 0 ? (
@@ -219,7 +326,7 @@ export function CalendarioAnual({
       {segmentos.length === 0 && <p className="text-sm text-fg-muted">El calendario aún no tiene meses configurados.</p>}
 
       {/* ── Meses ───────────────────────────────────────────────── */}
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2">
         {segmentos.map((seg, si) => {
           const primero = inicios[si];
           const vacio = n ? ((primero % n) + n) % n : 0;
@@ -237,7 +344,7 @@ export function CalendarioAnual({
                 {seg.tipo === "intercalar" && <span className="text-[10px] uppercase tracking-wider text-fg-muted">fuera de mes</span>}
                 {onCrear && (
                   <BotonCrear
-                    onClick={() => onCrear({ anio, segmentoId: seg.id, dia: null }, `${seg.nombre} del ${delAnio}`)}
+                    onClick={() => onCrear({ anio, segmentoId: seg.id, dia: null }, `${seg.nombre} del ${delAnioTexto}`)}
                     titulo="Evento en este mes, sin día"
                   />
                 )}
@@ -290,7 +397,7 @@ export function CalendarioAnual({
                       {onCrear && (
                         <button
                           type="button"
-                          onClick={() => onCrear({ anio, segmentoId: seg.id, dia: i + 1 }, `el ${i + 1} de ${seg.nombre} del ${delAnio}`)}
+                          onClick={() => onCrear({ anio, segmentoId: seg.id, dia: i + 1 }, `el ${i + 1} de ${seg.nombre} del ${delAnioTexto}`)}
                           aria-label={`Crear evento el ${i + 1} de ${seg.nombre}`}
                           className="absolute right-0.5 top-0.5 hidden h-4 w-4 place-items-center rounded bg-primary text-void group-hover:grid"
                         >
@@ -305,6 +412,10 @@ export function CalendarioAnual({
           );
         })}
       </div>
+      </div>
+      </div>
+      </>
+      )}
 
       <AnimatePresence>{sel && <DetallePanel ev={sel} onClose={() => setSel(null)} />}</AnimatePresence>
     </div>

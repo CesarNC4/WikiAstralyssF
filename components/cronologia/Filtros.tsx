@@ -8,8 +8,8 @@ import { TIPOS_SUCESO, type TipoSuceso } from "@/lib/fechas";
 
 /**
  * Filtros de la cronología (spec §14): por tipo de suceso, por era y por
- * entidad, y por defecto solo los importantes. Los comparten la línea temporal
- * y el calendario.
+ * entidad, y por defecto solo los importantes. Los comparten el calendario
+ * público y el del taller.
  */
 export interface EstadoFiltros {
   tipos: Set<TipoSuceso>;
@@ -40,9 +40,7 @@ export function useFiltros(sucesos: Suceso[], { soloImportantes = true }: { solo
   );
   const filtrados = useMemo(() => (f.soloImportantes ? sinImportancia.filter((s) => s.importante) : sinImportancia), [sinImportancia, f.soloImportantes]);
 
-  /** Cambia cuando cambia el resultado: sirve de `key` para remontar vistas con estado propio. */
-  const firma = `${[...f.tipos].sort().join(",")}|${f.era}|${f.entidad}|${f.soloImportantes}`;
-  return { f, setF, filtrados, ocultos: sinImportancia.length - filtrados.length, firma };
+  return { f, setF, filtrados, ocultos: sinImportancia.length - filtrados.length };
 }
 
 export function BarraFiltros({

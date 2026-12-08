@@ -290,8 +290,8 @@ Dónde vive:
   fuera de mes y eras.
 - **Vista de calendario en el taller**: se elige un año y se ven sus meses con
   los sucesos. Desde ahí se pueden crear eventos.
-- **Vista de calendario pública**, como submenú de la cronología: se alterna
-  entre la línea temporal y el calendario por año.
+- **La cronología pública es el calendario** (`/timeline`): vista por año o
+  crónica de todas las eras. La espiral de antes se quitó.
 - En la vista de un año, lo que no tiene mes (o abarca varios años) sale en una
   **franja "todo el año"** arriba.
 

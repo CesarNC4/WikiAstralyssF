@@ -40,7 +40,6 @@ const PAGINAS_GENERALES = [
   "/",
   "/atlas",
   "/timeline",
-  "/timeline/calendario",
   "/compendio",
   "/alturas",
   "/mapa",
