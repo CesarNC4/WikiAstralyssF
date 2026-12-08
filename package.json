@@ -14,6 +14,7 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "lore": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/lore/registrar.mjs --env-file=.env.local scripts/lore/leer.ts",
+    "discord": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --env-file=.env.local scripts/lore/discord.ts",
     "verificar-ocultos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/lore/registrar.mjs --env-file=.env.local scripts/lore/verificar-ocultos.ts",
     "probar-propuestas": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/lore/registrar.mjs scripts/lore/probar-propuestas.ts",
     "probar-revision": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --disable-warning=ExperimentalWarning --import ./scripts/lore/registrar.mjs scripts/lore/probar-revision.ts"

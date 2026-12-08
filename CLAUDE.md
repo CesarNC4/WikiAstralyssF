@@ -48,5 +48,7 @@ autor los aplica desde el panel. Claude nunca escribe lore en la base.
   fase por fase. La prosa vive en `lore/relatos/`, nunca en la base.
 
 Lectura: `pnpm --silent lore <orden>` (`scripts/lore/leer.ts`; `pnpm --silent lore ayuda`).
+Lo contado en Discord: `pnpm --silent discord traer` y luego `ordenar` (solo lectura,
+con el bot; deja `lore/discord/`, con su `indice.md`, por capítulo y acto).
 Si tocas el formato o la bandeja de propuestas, pasa `pnpm --silent probar-propuestas`.
 Si tocas las reglas de la revisión, pasa `pnpm --silent probar-revision`.
