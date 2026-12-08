@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, eq, isNull } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull } from "drizzle-orm";
 import { db } from "@/db/client";
 import * as s from "@/db/schema";
 import { getEntidadConfig } from "@/lib/admin/fields";
@@ -113,6 +113,28 @@ export class Directorio {
 
 function sinNombres({ id, entidad, label, detalle, estado }: Entrada): Candidato {
   return { id, entidad, label, detalle, estado };
+}
+
+/**
+ * Los actos se repiten de nombre entre capítulos ("Parte 1", "Interludio"): un
+ * acto nuevo solo es el mismo que uno que existe si está en el capítulo que dice
+ * la propuesta. Los de otros capítulos pasan a "parecidos", para que se vean.
+ */
+async function delMismoCapitulo(
+  ctx: Ctx,
+  cruda: FichaCruda,
+  b: { exactas: Candidato[]; parecidas: Candidato[] },
+): Promise<{ exactas: Candidato[]; parecidas: Candidato[] }> {
+  const dato = cruda.datos.find((d) => normalizar(d.rotulo) === "capitulo");
+  if (!dato || b.exactas.length === 0) return b;
+  const caps = new Set((await ctx.dir.buscar("capitulos", dato.nombre ?? dato.valor)).exactas.map((c) => c.id));
+  const filas = await db
+    .select({ id: s.actos.id, capituloId: s.actos.capituloId })
+    .from(s.actos)
+    .where(inArray(s.actos.id, b.exactas.map((c) => c.id)));
+  const capDe = new Map(filas.map((f) => [f.id, f.capituloId]));
+  const mismo = (c: Candidato) => caps.has(capDe.get(c.id) ?? -1);
+  return { exactas: b.exactas.filter(mismo), parecidas: [...b.exactas.filter((c) => !mismo(c)), ...b.parecidas] };
 }
 
 /** "personajes Alhaitham" en un bloque que admite cualquier ficha. */
@@ -566,7 +588,8 @@ async function analizarFicha(ctx: Ctx, archivo: string, cruda: FichaCruda): Prom
   let ambigua = false;
   const forzado = ctx.destinos[clave];
   if (cruda.modo === "nueva") {
-    const b = await ctx.dir.buscar(entidad, cruda.nombre);
+    let b = await ctx.dir.buscar(entidad, cruda.nombre);
+    if (entidad === "actos") b = await delMismoCapitulo(ctx, cruda, b);
     parecidas = [...b.exactas, ...b.parecidas];
     if (forzado === "crear") id = null;
     else if (typeof forzado === "number") id = forzado;

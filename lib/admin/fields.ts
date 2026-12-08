@@ -508,6 +508,7 @@ export const ENTIDADES: Record<string, EntidadConfig> = {
       f("numeroOrden", "Orden", "number", "Identidad"),
       f("interludio", "Interludio", "checkbox", "Identidad", { hint: "No gasta número de acto: se numera con los interludios del libro." }),
       f("estado", "Estado", "combobox", "Datos clave", { catalogCampo: "estado_narrativo" }),
+      f("discordUrl", "Enlace en Discord", "text", "Datos clave"),
       f("descripcion", "Descripción", "textarea", "Contenido", { rows: 6 }),
     ],
   },
